@@ -19,7 +19,13 @@ objects in pictures. This app runs it on the processor of your Home Assistant co
 
 ## Use it with Clip Detect
 
-In the Clip Detect integration, enter the address shown in the log. The network port can stay closed.
+[Clip Detect](https://github.com/dario81/clip-detect) is the companion integration. It gets pictures and recordings from your
+cameras, has this app analyze them, and gives the result to your automations.
+
+1. Install [Clip Detect](https://github.com/dario81/clip-detect#installation) and restart Home Assistant.
+2. Add the integration and enter the address shown in the log of this app. The network port can
+   stay closed.
+3. Add your cameras and create an automation from one of the Clip Detect blueprints.
 
 ## Options
 

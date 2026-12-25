@@ -5,6 +5,24 @@ locale che riconosce oggetti nelle immagini, usando il processore. È pensata pe
 [Clip Detect](https://github.com/dario81/clip-detect) e funziona con qualsiasi programma capace
 di inviare immagini a un indirizzo Blue Onyx o CodeProject.AI.
 
+## Due progetti che lavorano insieme
+
+| Progetto | Che cos'è | Che cosa fa |
+|---|---|---|
+| [Clip Detect](https://github.com/dario81/clip-detect/blob/main/README.it.md) | Integrazione | Prende foto e filmati dalle telecamere, invia i fotogrammi da analizzare e dà alle automazioni il risultato, la foto con il riquadro e il filmato. |
+| [Blue Onyx per Home Assistant](https://github.com/dario81/blue-onyx-app/blob/main/README.it.md) | App | Riceve ogni fotogramma e risponde con gli oggetti trovati e la loro posizione. |
+
+`telecamera → Clip Detect → Blue Onyx → Clip Detect → la tua automazione`
+
+Per usarli insieme, tutto dentro Home Assistant:
+
+1. Installa e avvia l'[app Blue Onyx](https://github.com/dario81/blue-onyx-app/blob/main/README.it.md#installazione), poi copia l'indirizzo che trovi nel suo registro.
+2. Installa [Clip Detect](https://github.com/dario81/clip-detect/blob/main/README.it.md#installazione) e inserisci quell'indirizzo.
+3. Aggiungi le telecamere in Clip Detect e crea un'automazione da uno dei suoi blueprint.
+
+Ognuno funziona anche da solo: Clip Detect accetta un server Blue Onyx su un altro computer, e
+l'app accetta immagini da altri programmi.
+
 ## Installazione
 
 Serve Home Assistant OS su un computer Intel o AMD a 64 bit.

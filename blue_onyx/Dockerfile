@@ -29,6 +29,10 @@ RUN chmod 0755 /usr/local/bin/blue-onyx-app
 
 EXPOSE 32168
 
+# Blue Onyx closes cleanly only on SIGINT. With the default signal Home Assistant
+# would show the stopped app as failed.
+STOPSIGNAL SIGINT
+
 # The first start also downloads the model, so a slow line gets ten minutes.
 HEALTHCHECK --start-period=10m --start-interval=5s --interval=60s --timeout=10s --retries=3 \
     CMD curl -fsS -o /dev/null http://127.0.0.1:32168/ || exit 1

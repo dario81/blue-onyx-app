@@ -1,0 +1,27 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: frenck/action-app-linter@v2.21.3
+        with:
+          path: ./blue_onyx
+      - run: shellcheck blue_onyx/rootfs/usr/local/bin/blue-onyx-app tests/smoke.sh
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t blue-onyx-app:test blue_onyx
+      - name: Download a test picture
+        run: curl -fsSL -o person.jpg https://raw.githubusercontent.com/ultralytics/yolov5/v7.0/data/images/zidane.jpg
+      - run: bash tests/smoke.sh blue-onyx-app:test rf-detr-n person.jpg

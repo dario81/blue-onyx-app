@@ -1,0 +1,31 @@
+name: Blue Onyx
+version: "0.1.0"
+slug: blue_onyx
+description: Local object detection for camera pictures, on the processor
+url: https://github.com/dario81/blue-onyx-app
+arch:
+  - amd64
+stage: experimental
+startup: services
+# No login on the service: the port stays closed until the user opens it.
+ports:
+  32168/tcp: null
+ports_description:
+  32168/tcp: Web page and detection service (no password)
+webui: http://[HOST]:[PORT:32168]
+# The models can be downloaded again, so they stay out of the backups.
+backup_exclude:
+  - "blue-onyx/**"
+options:
+  model: rf-detr-n
+  confidence: 50
+  objects: []
+  threads: 2
+  log_level: info
+schema:
+  model: list(rf-detr-n|rf-detr-s|rf-detr-m|rt-detrv2-s|rt-detrv2-ms|rt-detrv2-m)
+  confidence: int(1,99)
+  objects:
+    - str
+  threads: int(1,16)
+  log_level: list(error|warn|info|debug)

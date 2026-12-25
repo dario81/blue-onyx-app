@@ -1,0 +1,25 @@
+configuration:
+  model:
+    name: Modello
+    description: >-
+      rf-detr-n è il più leggero dei modelli RF-DETR ed è quello consigliato. I modelli più grandi
+      possono essere più precisi, ma richiedono più tempo per ogni immagine. Un nuovo modello
+      viene scaricato al prossimo avvio.
+  confidence:
+    name: Confidenza minima (%)
+    description: >-
+      I rilevamenti sotto questo valore vengono scartati. I programmi che inviano un proprio
+      valore, come Clip Detect, usano il loro.
+  objects:
+    name: Oggetti
+    description: >-
+      Segnala solo questi oggetti, per esempio person o dog, in inglese. Vuoto significa tutti.
+      Vale per tutti i programmi che usano il servizio.
+  threads:
+    name: Thread del processore
+    description: Thread del processore usati per un'immagine. Aumentali poco alla volta e confronta i tempi.
+  log_level:
+    name: Dettaglio del registro
+    description: Quanti dettagli scrivere nel registro.
+network:
+  32168/tcp: Pagina web e servizio di rilevamento (senza password)

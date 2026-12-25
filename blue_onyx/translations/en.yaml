@@ -1,0 +1,24 @@
+configuration:
+  model:
+    name: Model
+    description: >-
+      rf-detr-n is the lightest RF-DETR model and the recommended one. Larger models can be
+      more accurate but take longer for each picture. A new model is downloaded at the next start.
+  confidence:
+    name: Minimum confidence (%)
+    description: >-
+      Detections below this value are dropped. Programs that send their own value, such as
+      Clip Detect, use theirs.
+  objects:
+    name: Objects
+    description: >-
+      Report only these objects, for example person or dog, in English. Leave empty for all.
+      This also applies to every program that uses the service.
+  threads:
+    name: Processor threads
+    description: Processor threads used for one picture. Raise it slowly and compare the times.
+  log_level:
+    name: Log level
+    description: How much detail to write in the log.
+network:
+  32168/tcp: Web page and detection service (no password)

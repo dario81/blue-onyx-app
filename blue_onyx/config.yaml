@@ -12,7 +12,6 @@ ports:
   32168/tcp: null
 ports_description:
   32168/tcp: Web page and detection service (no password)
-webui: http://[HOST]:[PORT:32168]
 # The models can be downloaded again, so they stay out of the backups.
 backup_exclude:
   - "blue-onyx/**"

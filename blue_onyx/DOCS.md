@@ -39,7 +39,8 @@ If a name is wrong, the app stops and the log lists the valid ones.
 Blue Onyx has a web page for tests and statistics. **It has no password**, and anyone who
 reaches it can change its settings. For this reason the port is closed by default.
 
-To open the page, set port `32168` in the **Network** section of the app. Do this only on a
+To open the page, set port `32168` in the **Network** section of the app, restart it and go to
+`http://YOUR-HOME-ASSISTANT:32168`. Do this only on a
 network you trust, and never make the port reachable from the internet.
 
 Changes made in the web page are lost when the app restarts: use the app options instead.

@@ -3,6 +3,9 @@
 [Blue Onyx](https://github.com/xnorpx/blue-onyx) finds people, animals, vehicles and other
 objects in pictures. This app runs it on the processor of your Home Assistant computer.
 
+The [full guide](https://github.com/dario81/blue-onyx-app#readme) has screenshots, a comparison of the
+models and examples ([in italiano](https://github.com/dario81/blue-onyx-app/blob/main/README.it.md)).
+
 ## Requirements
 
 - A 64-bit Intel or AMD computer (`amd64`). Raspberry Pi and other ARM computers are not supported.
@@ -45,7 +48,8 @@ If a name is wrong, the app stops and the log lists the valid ones.
 Blue Onyx has a web page for tests and statistics. **It has no password**, and anyone who
 reaches it can change its settings. For this reason the port is closed by default.
 
-To open the page, set port `32168` in the **Network** section of the app, restart it and go to
+To open the page, turn on **Show disabled ports** in the **Network** section of the app, write
+`32168`, save, restart the app and go to
 `http://YOUR-HOME-ASSISTANT:32168`. Do this only on a
 network you trust, and never make the port reachable from the internet.
 

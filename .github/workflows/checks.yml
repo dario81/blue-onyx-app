@@ -11,7 +11,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: frenck/action-app-linter@v2.21.3
         with:
           path: ./blue_onyx
@@ -20,7 +20,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t blue-onyx-app:test blue_onyx
       - name: Download a test picture
         run: curl -fsSL -o person.jpg https://raw.githubusercontent.com/ultralytics/yolov5/v7.0/data/images/zidane.jpg

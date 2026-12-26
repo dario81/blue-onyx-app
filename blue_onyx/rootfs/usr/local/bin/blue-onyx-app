@@ -9,6 +9,7 @@ HOME_DIR=${BLUE_ONYX_DIR:-/data/blue-onyx}
 PROGRAM_DIR=/opt/blue-onyx
 MODELS=/usr/local/share/blue-onyx/models.txt
 RUN_AS=blueonyx
+MAX_MODEL_SIZE=209715200  # the largest model takes 140 MB
 
 log() { echo "[blue-onyx-app] $*"; }
 fail() { log "ERROR: $*"; exit 1; }
@@ -17,26 +18,37 @@ fail() { log "ERROR: $*"; exit 1; }
 fetch() {
     local file=$1 name repo revision sum target="$HOME_DIR/$1"
     read -r name repo revision sum < <(grep "^$file " "$MODELS") || fail "Unknown model file: $file"
-    if [[ -f $target ]] && echo "$sum  $target" | sha256sum --check --status; then
+    if [[ -f $target && ! -L $target ]] && echo "$sum  $target" | sha256sum --check --status; then
         return
     fi
     log "Downloading $name"
     rm -f "$target" "$target.part"
     curl --fail --location --silent --show-error --retry 5 --retry-all-errors --connect-timeout 20 \
+        --max-filesize "$MAX_MODEL_SIZE" --max-time 3600 --speed-limit 1000 --speed-time 60 \
         --output "$target.part" "https://huggingface.co/$repo/resolve/$revision/$name" \
-        || fail "Could not download $name. Check the internet connection and start the app again."
+        || { rm -f "$target.part"; fail "Could not download $name. Check the internet connection and start the app again."; }
     echo "$sum  $target.part" | sha256sum --check --status \
-        || fail "The downloaded $name is not intact. Start the app again."
+        || { rm -f "$target.part"; fail "The downloaded $name is not intact. Start the app again."; }
     mv "$target.part" "$target"
 }
 
 [[ -r $OPTIONS ]] || fail "Options not found: $OPTIONS"
 model=$(jq -er '.model' "$OPTIONS") || fail "No model in the options"
 
+# The service may change nothing but its own configuration file: whatever else it
+# left behind is removed before root works here, links included.
 mkdir -p "$HOME_DIR"
+chown -h root:root "$HOME_DIR"
+chmod 0755 "$HOME_DIR"
+find "$HOME_DIR" -mindepth 1 -maxdepth 1 \
+    ! \( -type f \( -name '*.onnx' -o -name '*.yaml' \) \) -exec rm -rf {} +
+find "$HOME_DIR" -mindepth 1 -maxdepth 1 -exec chown -h root:root {} + -exec chmod 0644 {} +
 install -m 0755 "$PROGRAM_DIR/blue_onyx" "$HOME_DIR/blue_onyx"
 fetch "$model.onnx"
 fetch "$model.yaml"
+
+jq -e '[(.objects // [])[] | test("[[:cntrl:]]") | not] | all' "$OPTIONS" >/dev/null \
+    || fail "The names of the objects contain characters that are not allowed"
 
 # Blue Onyx ignores unknown names and would then report nothing at all.
 mapfile -t objects < <(jq -r '(.objects // [])[] | ascii_downcase | gsub("^\\s+|\\s+$"; "") | select(length > 0)' "$OPTIONS")
@@ -50,6 +62,7 @@ done
 find "$HOME_DIR" -maxdepth 1 -type f \( -name '*.onnx' -o -name '*.yaml' -o -name '*.part' \) \
     ! -name "$model.onnx" ! -name "$model.yaml" -delete
 
+config=$HOME_DIR/blue_onyx_config.json
 jq '{
     port: 32168,
     request_timeout: 30,
@@ -59,12 +72,14 @@ jq '{
     log_level: ({error: "Error", warn: "Warn", info: "Info", debug: "Debug"}[.log_level // "info"]),
     confidence_threshold: ((.confidence // 50) / 100),
     intra_threads: (.threads // 2)
-}' "$OPTIONS" > "$HOME_DIR/blue_onyx_config.json" || fail "The options are not valid"
+}' "$OPTIONS" > "$config" || fail "The options are not valid"
 
-chown -R "$RUN_AS:$RUN_AS" "$HOME_DIR"
+chown "$RUN_AS:$RUN_AS" "$config"
 
 log "Model $model, address for other apps and integrations: http://$(hostname):32168"
 cd "$HOME_DIR"
 export HOME=$HOME_DIR ORT_DYLIB_PATH=$PROGRAM_DIR/libonnxruntime.so
-exec setpriv --reuid="$RUN_AS" --regid="$RUN_AS" --clear-groups --no-new-privs \
-    "$HOME_DIR/blue_onyx" --config "$HOME_DIR/blue_onyx_config.json"
+# The service has no use for the token of the Supervisor.
+exec env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN \
+    setpriv --reuid="$RUN_AS" --regid="$RUN_AS" --clear-groups --no-new-privs \
+    "$HOME_DIR/blue_onyx" --config "$config"
